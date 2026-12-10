@@ -1,4 +1,4 @@
-.PHONY: install test lint type-check clean rename pre-commit-run
+.PHONY: install smoke test lint type-check clean rename pre-commit-run
 
 # Directory for the virtual environment
 VENV ?= .venv
@@ -19,10 +19,14 @@ $(VENV): pyproject.toml
 test: install
 	$(VENV)/bin/pytest -q
 
+# End-to-end self-test: synthetic scenes -> oracle -> PaddleOCR -> report
+smoke: install
+	$(VENV)/bin/reread smoke --run $${TMPDIR:-/tmp}/reread-smoke
+
 # Lint: format code, run lint checks, and perform type checking in one go
 lint: install
 	$(VENV)/bin/ruff format .
-	find . -path './.venv' -prune -o -name '*.sh' -exec $(VENV)/bin/shfmt -i 4 -w {} +
+	find . \( -path './.venv' -o -path './build' -o -path './dist' \) -prune -o -name '*.sh' -exec $(VENV)/bin/shfmt -i 4 -w {} +
 	$(VENV)/bin/toml-sort -i pyproject.toml
 	$(VENV)/bin/ruff check --fix --select I .
 	$(VENV)/bin/ruff check --fix

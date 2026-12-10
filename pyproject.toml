@@ -3,32 +3,49 @@ requires = ["uv_build>=0.8.2,<0.9.0"]
 build-backend = "uv_build"
 
 [project]
-name = "python_base"
+name = "reread"
 version = "0.0.1"
-description = "Template Python project pre-configured for uv dependency management."
+description = "ReRead: does text keep its identity in action-conditioned world-model rollouts?"
 requires-python = ">=3.10"
 readme = "README.md"
-keywords = ["template", "uv", "python"]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["world-models", "ocr", "benchmark", "text-rendering"]
 authors = [{name = "Nipun Jindal", email = "njindal@adobe.com"}]
 # Runtime dependencies
 dependencies = [
-  "torch",
-  "torchvision",
+  "imageio[ffmpeg]",
   "matplotlib",
-  "numpy"
+  "numpy",
+  "opencv-contrib-python>=4.10.0.84",
+  "paddleocr>=3.3",
+  "paddlepaddle>=3.2,<3.3",
+  "pillow",
+  "rapidfuzz",
+  "scipy"
 ]
 
 [project.optional-dependencies]
 # Development-only utilities
 dev = [
   "pytest",
-  "ruff",
+  "ruff==0.17.6",
   "ty",
-  "toml-sort",
+  "toml-sort==0.24.2",
   "shfmt-py",
   "ipykernel",
   "pre-commit"
 ]
+alt-ocr = [
+  "easyocr>=1.7.2",
+  "onnxruntime>=1.24.3",
+  "rapidocr>=3.10.1",
+  "torch>=2.14.1",
+  "torchvision>=0.29.2"
+]
+
+[project.scripts]
+reread = "reread.cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -64,3 +81,20 @@ exclude = [
 ]
 # Assume Python 3.10
 target-version = "py310"
+
+[tool.ruff.lint.per-file-ignores]
+# The model checkout must be on sys.path before importing its inference modules.
+"scripts/mg2_runner.py" = ["E402"]
+"scripts/sanawm_runner.py" = ["E402"]
+
+[tool.ty.src]
+# Model runners import each model's own repo and run in its environment (see README "Running a model").
+exclude = ["scripts/gen_backgrounds.py", "scripts/mg2_runner.py", "scripts/sanawm_runner.py"]
+
+[tool.uv]
+# PaddleX needs opencv-contrib-python; easyocr/rapidocr pull opencv-python-headless. Both install into the same
+# cv2 package and corrupt each other, so keep only the contrib build (it provides the same API).
+override-dependencies = ["opencv-python-headless; sys_platform == 'never'"]
+
+[tool.uv.build-backend]
+source-include = ["scripts/*.py", "docs/img/*", "tests/*.py", "Makefile", "uv.lock"]

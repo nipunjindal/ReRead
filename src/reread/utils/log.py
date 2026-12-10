@@ -1,12 +1,13 @@
 import logging
 import sys
+from typing import ClassVar
 
 
 class ColoredFormatter(logging.Formatter):
     """Custom formatter that adds color to log levels for terminal output."""
 
     # ANSI color codes
-    COLORS = {
+    COLORS: ClassVar[dict[str, str]] = {
         "ERROR": "\033[91m",  # Red
         "WARNING": "\033[93m",  # Yellow
         "RESET": "\033[0m",  # Reset to default
@@ -29,7 +30,7 @@ class ColoredFormatter(logging.Formatter):
         return original_format
 
 
-def configure_logger(name: str = "python_base", level: int = logging.DEBUG) -> logging.Logger:
+def configure_logger(name: str = "reread", level: int = logging.DEBUG) -> logging.Logger:
     """Configure and return logger with specified name and level."""
     logger = logging.getLogger(name)
     logger.setLevel(level)
