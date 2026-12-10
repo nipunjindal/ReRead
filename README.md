@@ -58,16 +58,11 @@ These are pilot findings, not independent human validation.
 
 *Mean CER over reference-readable instance-frames. Gaps are steps where the reference is unreadable or out of view.*
 
-<details>
-<summary>Inspect example model rollouts</summary>
-
 ![Text-persistence examples from Matrix-Game 2.0 and SANA-WM](docs/img/failures.jpg)
 
 Each row shows the seed and subsequent model frames with PaddleOCR reads: green = correct, amber = partly wrong,
 red = wrong or missing, magenta = confident, strongly different reads. These are qualitative illustrations,
 not human-labelled failure types; memory-loss scores additionally require the return and matched-control gates.
-
-</details>
 
 The local run, `build/fresh-pilot`, retains lossless rollouts, OCR caches, reports, all/dev/test leaderboards and
 pinned generation provenance. `dist/reread-pilot-bundle.tar.gz` contains the scorer distributions, a ten-scene dev
